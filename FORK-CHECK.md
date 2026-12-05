@@ -1,6 +1,6 @@
 # Fork check
 
-Last check: none yet
+Last check: 2026-12-05
 
 Personal file: it lives on the branch `snake` only and never goes into a pull request.
 
@@ -48,24 +48,64 @@ For a full review of every branch (as at the first check),
 
 ## State
 
-As of 2026-12-05 (setup, nothing reviewed yet):
+As of 2026-12-05 (first full review):
 
 - `tools/fork-check/fork-heads.tsv` holds the heads of 1096 branches in 95 repositories
   (ZDoom/Raze and its forks, without our own).
-- `ahead` lists 915 fork branches in about 80 forks with commits upstream lacks; 72 of
-  them in 21 forks moved since 2026-06. Big families based on one fork each: Duke-RT
-  (about 2400 commits ahead, ray tracing), Raze-iOS (two copies of the same iOS port,
-  up to 144 commits). Smaller ones worth a first look: neuromancer/Raze (8 branches, the
-  author of the recent upstream fixes), sbroccardi/Raze, emileb/Raze, vcmatias/Raze
-  (`voxel-weapons`), dhwz/Raze, loui1989/Raze, Edward850/MultiDuke.
-- `upstream` since 2026-11-01 (the base of `snake`): 4 pull requests (2 open: #1215
-  Heroic game detection, #1214 release automation) and 46 issues; 3 pull requests are
-  open in total.
+- Reviewed: all open upstream pull requests; every fork branch that moved since 2026-06
+  (72 branches in 21 forks; the Duke-RT and Raze-iOS families by commit titles, then the
+  promising commits in full); the older forks only by branch names and their upstream
+  pull requests. Release branch copies of upstream (`1.x`, `buildinterface`, ...) are
+  not fork work and were left out.
+- Upstream issues since 2026-11-01 were read for context; issues carry no code to take.
 
 ## Open
 
-Nothing yet.
+Candidates, each to be checked against current master before taking it:
+
+- **Heroic game discovery** (ZDoom/Raze#1215, neuromancer): finds GOG games installed by
+  the Heroic launcher under `~/Games/Heroic` on macOS and Linux; 18 lines. Take it into
+  `snake` only if Heroic is used here, otherwise wait for upstream to merge it.
+- **Stuck keys on macOS** (loui1989/Raze 3cae4e846 and the input part of 8eda15329, in
+  `source/common/platform/posix/cocoa/`): releases held keys when the window loses focus
+  and releases keys that macOS reports as up but whose release event never came. Port
+  by hand (the branch is a ray-tracing fork). Before taking it: check that
+  `CGEventSourceKeyState` asks for no permission (Input Monitoring); if it does, take
+  only the focus-loss part, which needs none.
+- **Duke level summary** (loui1989/Raze 8eda15329, `wadsrc/static/zscript/games/duke/ui/screens.zs`):
+  a key press while Duke speaks on the level summary goes on to the next level. First
+  check in the game whether current master really restarts his animation and speech.
+- **Sync mode latched per input command** (postmemetic/Duke-RT ac85c54d0, `source/core/coreplayer.cpp`):
+  follow-up to upstream's #1213 (the Duke-RT version of #1213 itself is 73e2c4142).
+  Applies a command's yaw, pitch and roll with the input sync mode it was built with.
+  Check whether it still fixes anything after #1213; drop its trace instrumentation.
 
 ## Decided
 
-Nothing yet.
+- 2026-12-05: not taken, already upstream: neuromancer/Raze's macOS, Shadow Warrior water,
+  Twin Dragon and low-frame-rate input fixes (#1208, #1210-#1213); sbroccardi/Raze's
+  "fall back to OpenGL, not GLES" (684bbdf9f, same change as in #1208); rheit/Raze's
+  GOG paths (#934); Jan200101/Raze's desktop GPU fix.
+- 2026-12-05: not taken, only for CI or other platforms: ZDoom/Raze#1214 (release
+  automation), #1209 (GCC 9 in CI), Edward850/MultiDuke d8279d1a5 (CMake 4 fix for the
+  Windows yasm port; CMake 4.5 builds fine here), dhwz/Raze (351ELEC/GLES),
+  emileb/Raze and Alex3474247/Raze (Android ports), jpd002/Raze (PS2).
+- 2026-12-05: not taken, too big or a different direction: sbroccardi/Raze's sync with
+  the UZDoom backend (work in progress, does not build; ZMusic built in-tree, while our
+  build gets ZMusic and OpenAL Soft its own way); the Duke-RT family (postmemetic,
+  creaktive, hghpublic, pitchblackice, mark-temporary, clarkehackworth, loui1989's
+  `raze-rt-mac`), NextGenSoftwareUK's RT ports, riccardogiorato/dukewebgpu,
+  vcmatias/Raze `voxel-weapons` and Team-Beef-Studios (VR); rwynnr/raze-blood-mods
+  (gameplay mods); missingno7/isoraze (isometric view).
+- 2026-12-05: not taken for now: LAN multiplayer from the Raze-iOS fork
+  (makaherpasswordlostmedia/Raze-iOS6 484007459 and 900f7a269; sithewok13-dev/Raze-iOS-
+  is a copy). Not iOS-specific: switches on Raze's lockstep network for Duke, Redneck,
+  Blood and Shadow Warrior and fixes desyncs (about 500 lines in core and game code).
+  Worth a look only if multiplayer becomes a goal; then rather as an upstream pull
+  request than as a personal patch. The rest of the iOS port (touch controls, HUD, iOS
+  build) is not needed here.
+- 2026-12-05: not taken, old or abandoned: Talon1024/Raze's closed pull requests
+  (#363/#364 Duke save, #642, #707; fixed or superseded since 2021-2023),
+  thescarydoor1/Raze `levelstart` (debug output only), gdelappa, gg-big-org,
+  madame-rachelle, Cacodemon345 and the `develop`/`newrenderer`/`vpx-replacement`
+  copies of 2020-2022.
