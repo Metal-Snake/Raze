@@ -61,24 +61,7 @@ As of 2026-12-05 (first full review):
 
 ## Open
 
-Candidates, each to be checked against current master before taking it:
-
-- **Heroic game discovery** (ZDoom/Raze#1215, neuromancer): finds GOG games installed by
-  the Heroic launcher under `~/Games/Heroic` on macOS and Linux; 18 lines. Take it into
-  `snake` only if Heroic is used here, otherwise wait for upstream to merge it.
-- **Stuck keys on macOS** (loui1989/Raze 3cae4e846 and the input part of 8eda15329, in
-  `source/common/platform/posix/cocoa/`): releases held keys when the window loses focus
-  and releases keys that macOS reports as up but whose release event never came. Port
-  by hand (the branch is a ray-tracing fork). Before taking it: check that
-  `CGEventSourceKeyState` asks for no permission (Input Monitoring); if it does, take
-  only the focus-loss part, which needs none.
-- **Duke level summary** (loui1989/Raze 8eda15329, `wadsrc/static/zscript/games/duke/ui/screens.zs`):
-  a key press while Duke speaks on the level summary goes on to the next level. First
-  check in the game whether current master really restarts his animation and speech.
-- **Sync mode latched per input command** (postmemetic/Duke-RT ac85c54d0, `source/core/coreplayer.cpp`):
-  follow-up to upstream's #1213 (the Duke-RT version of #1213 itself is 73e2c4142).
-  Applies a command's yaw, pitch and roll with the input sync mode it was built with.
-  Check whether it still fixes anything after #1213; drop its trace instrumentation.
+Nothing open.
 
 ## Decided
 
@@ -109,3 +92,17 @@ Candidates, each to be checked against current master before taking it:
   thescarydoor1/Raze `levelstart` (debug output only), gdelappa, gg-big-org,
   madame-rachelle, Cacodemon345 and the `develop`/`newrenderer`/`vpx-replacement`
   copies of 2020-2022.
+- 2026-12-05: not taken, not wanted here: Heroic game discovery (ZDoom/Raze#1215; Heroic
+  is not used), the macOS stuck-key handling and the Duke level summary change
+  (loui1989/Raze 3cae4e846, 8eda15329).
+- 2026-12-05: not taken: input sync mode per command (postmemetic/Duke-RT ac85c54d0). The
+  bug is real but small. The mode (`GameInput::SyncInput()`) is reset at the start of
+  every tic and forced again during the tic before the yaw and pitch input are applied
+  (Duke cameras and crane, deaths, Exhumed's Ramses, Shadow Warrior's vehicles). A
+  command is applied with the mode of the tic that runs it, not the mode it was built
+  with: on entering such a state, the input already given to the camera is applied
+  again (turned twice); on leaving it, the command's turning is multiplied by zero
+  (lost). Each time only the input of the tics built under the other mode, normally one
+  tic (1/30 s). The fix touches the network code in five files and only covers the
+  local loopback; not worth a personal patch. Found by reading the code, not tested in
+  the game.
