@@ -289,33 +289,10 @@ CCMD(quicksave)
 {	// F6
 	if (!gi->CanSave()) return;
 
-	if (savegameManager.quickSaveSlot == NULL || savegameManager.quickSaveSlot == (FSaveGameNode*)1)
-	{
-		M_StartControlPanel(true);
-		M_SetMenu(NAME_Savegamemenu);
-		return;
-	}
-
-	auto slot = savegameManager.quickSaveSlot;
-
-	// [mxd]. Just save the game, no questions asked.
-	if (!saveloadconfirmation)
-	{
-		G_SaveGame(savegameManager.quickSaveSlot->Filename.GetChars(), savegameManager.quickSaveSlot->SaveTitle.GetChars());
-		return;
-	}
-
-	FString tempstring = GStrings.GetString("QSPROMPT");
-	tempstring.Substitute("%s", slot->SaveTitle.GetChars());
-	M_StartControlPanel(true);
-
-	DMenu* newmenu = CreateMessageBoxMenu(CurrentMenu, tempstring.GetChars(), 0, false, NAME_None, []()
-		{
-			M_ClearMenus();
-			G_SaveGame(savegameManager.quickSaveSlot->Filename.GetChars(), savegameManager.quickSaveSlot->SaveTitle.GetChars());
-		});
-
-	M_ActivateMenu(newmenu);
+	// Every quicksave creates a new savegame named after the level and the
+	// current time, so nothing is overwritten and no confirmation is needed.
+	FString saveName = G_QuicksaveName();
+	G_SaveGame(G_BuildSaveName(saveName.GetChars()).GetChars(), saveName.GetChars(), true);
 }
 
 //=============================================================================

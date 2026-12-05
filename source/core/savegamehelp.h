@@ -12,7 +12,8 @@ extern int SaveVersion;
 int G_ValidateSavegame(FileReader &fr, FString *savetitle, bool formenu);
 
 void G_LoadGame(const char* filename, bool hidecon = false);
-void G_SaveGame(const char* fn, const char* desc);
+void G_SaveGame(const char* fn, const char* desc, bool isQuicksave = false);
+FString G_QuicksaveName();
 void G_DoSaveGame(bool okForQuicksave, bool forceQuicksave, const char* filename, const char* description);
 void G_DoLoadGame();
 

@@ -20,6 +20,7 @@ extern cycle_t drawtime, actortime, thinktime, gameupdatetime;
 extern bool sendsave;
 extern FString	savedescription;
 extern FString	savegamefile;
+extern bool	savegameisquicksave;
 
 extern FString currentGame;
 extern FString LumpFilter;

@@ -67,6 +67,7 @@
 #include "texinfo.h"
 #include "coreplayer.h"
 #include <miniz.h>
+#include <time.h>
 
 #include "buildtiles.h"
 #include "fs_findfile.h"
@@ -787,7 +788,7 @@ extern bool sendsave;
 extern FString	savedescription;
 extern FString	savegamefile;
 
-void G_SaveGame(const char* filename, const char* description)
+void G_SaveGame(const char* filename, const char* description, bool isQuicksave)
 {
 	if (sendsave || gameaction == ga_savegame)
 	{
@@ -805,6 +806,7 @@ void G_SaveGame(const char* filename, const char* description)
 	{
 		savegamefile = filename;
 		savedescription = description;
+		savegameisquicksave = isQuicksave;
 		sendsave = true;
 	}
 }
@@ -882,6 +884,47 @@ void M_Autosave()
 CCMD(autosave)
 {
 	gameaction = ga_autosave;
+}
+
+//---------------------------------------------------------------------------
+//
+// Builds the quicksave name for the current level:
+// E<episode>L<level>_<YYYY-MM-DD_HH-MM-SS>, e.g. E2L05_2026-12-05_19-55-12.
+//
+//---------------------------------------------------------------------------
+
+FString G_QuicksaveName()
+{
+	FString levelPart;
+	int levelNumber = currentLevel ? currentLevel->levelNumber : 0;
+
+	if (levelNumber >= 1000)
+	{
+		// Duke and Blood encode the level number as episode * 1000 + level.
+		levelPart.Format("E%dL%02d", levelNumber / 1000, levelNumber % 1000);
+	}
+	else if (levelNumber > 0)
+	{
+		// Shadow Warrior and Exhumed number their levels without an episode;
+		// use the level's cluster as the episode where there is one.
+		int episode = currentLevel->cluster > 0 ? currentLevel->cluster : 1;
+		levelPart.Format("E%dL%02d", episode, levelNumber);
+	}
+	else
+	{
+		// User maps have no level number; fall back to the map's name.
+		levelPart = currentLevel ? currentLevel->labelName : FString("UNKNOWN");
+	}
+
+	char timestamp[32] = "0000-00-00_00-00-00";
+	time_t now = time(nullptr);
+	struct tm* localNow = localtime(&now);
+	if (localNow != nullptr)
+	{
+		strftime(timestamp, sizeof(timestamp), "%Y-%m-%d_%H-%M-%S", localNow);
+	}
+
+	return FStringf("%s_%s", levelPart.GetChars(), timestamp);
 }
 
 CCMD(rotatingquicksave)

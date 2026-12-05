@@ -129,6 +129,7 @@ void DoLoadGame(const char* name);
 bool sendsave;
 FString	savedescription;
 FString	savegamefile;
+bool	savegameisquicksave;	// the pending save came from the quicksave command
 
 //==========================================================================
 //
@@ -256,7 +257,9 @@ static void GameTicker()
 			break;
 
 		case ga_savegame:
-			G_DoSaveGame(true, false, savegamefile.GetChars(), savedescription.GetChars());
+			// A quicksave always becomes the slot that quickload loads.
+			G_DoSaveGame(true, savegameisquicksave, savegamefile.GetChars(), savedescription.GetChars());
+			savegameisquicksave = false;
 			gameaction = ga_nothing;
 			savegamefile = "";
 			savedescription = "";
