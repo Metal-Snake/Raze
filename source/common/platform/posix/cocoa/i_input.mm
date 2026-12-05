@@ -96,21 +96,13 @@ void SetCursorPosition(const NSPoint position)
 	const NSRect  displayRect = [[window screen] frame];
 	const CGPoint eventPoint = CGPointMake(position.x, displayRect.size.height - position.y);
 
-	CGEventSourceRef eventSource = CGEventSourceCreate(kCGEventSourceStateCombinedSessionState);
+	// Move the cursor directly instead of posting a synthetic mouse event:
+	// posting events requires the Accessibility permission, warping does not.
+	CGWarpMouseCursorPosition(eventPoint);
 
-	if (NULL != eventSource)
-	{
-		CGEventRef mouseMoveEvent = CGEventCreateMouseEvent(eventSource,
-			kCGEventMouseMoved, eventPoint, kCGMouseButtonLeft);
-
-		if (NULL != mouseMoveEvent)
-		{
-			CGEventPost(kCGHIDEventTap, mouseMoveEvent);
-			CFRelease(mouseMoveEvent);
-		}
-
-		CFRelease(eventSource);
-	}
+	// Warping suppresses local mouse events for a short time; re-associating
+	// mouse and cursor ends that. Callers set the final association afterwards.
+	CGAssociateMouseAndMouseCursorPosition(true);
 
 	// TODO: remove this magic!
 	s_skipMouseMoves = 2;
