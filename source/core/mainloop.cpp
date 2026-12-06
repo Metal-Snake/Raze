@@ -276,6 +276,14 @@ static void GameTicker()
 			newGameStarted = false;
 			break;
 
+		case ga_saveandquit:
+			// Runs here rather than in the menu callback so the save (and its
+			// screenshot) happens at the same point as every other save.
+			M_SaveOnExit();
+			gameaction = ga_nothing;
+			gi->ExitFromMenu();
+			break;
+
 		case ga_level:
 			Net_ClearFifo();
 			inputState.ClearAllInput();

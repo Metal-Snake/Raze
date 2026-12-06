@@ -266,6 +266,7 @@ enum gameaction_t : int
 	ga_autoloadgame,		// load last autosave and resume play.
 	ga_savegame,			// save the game
 	ga_autosave,			// autosave the game (for triggering a save from within the game.)
+	ga_saveandquit,			// save into the exit slot, then quit (quitting from the menu with save_on_exit on)
 	ga_completed,			// Level was exited.
 	ga_nextlevel,			// Actually start the next level.
 	ga_loadgamehidecon,

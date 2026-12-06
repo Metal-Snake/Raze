@@ -930,6 +930,28 @@ FString G_QuicksaveName()
 	return FStringf("%s_%s", levelPart.GetChars(), timestamp);
 }
 
+//---------------------------------------------------------------------------
+//
+// Save on exit: quitting through the menu saves the running game into
+// its own slot first, so it neither overwrites nor rotates the quicksaves
+// and autosaves.
+//
+//---------------------------------------------------------------------------
+
+CVARD(Bool, save_on_exit, false, CVAR_ARCHIVE | CVAR_GLOBALCONFIG, "save the game into its own slot when quitting through the menu")
+
+bool G_WantSaveOnExit()
+{
+	return save_on_exit && !netgame && gamestate == GS_LEVEL && gi->CanSave();
+}
+
+void M_SaveOnExit()
+{
+	auto filename = G_BuildSaveName("exitsave");
+	FStringf saveTitle("Exit save %s", myasctime());
+	G_DoSaveGame(false, false, filename.GetChars(), saveTitle.GetChars());
+}
+
 CCMD(rotatingquicksave)
 {
 	if (!gi->CanSave()) return;

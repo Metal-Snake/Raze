@@ -239,6 +239,12 @@ CCMD(menu_quit)
 	DMenu* newmenu = CreateMessageBoxMenu(CurrentMenu, EndString.GetChars(), 0, false, NAME_None, []()
 		{
             M_ClearMenus();
+			if (G_WantSaveOnExit())
+			{
+				// The main loop saves and then quits.
+				gameaction = ga_saveandquit;
+				return;
+			}
 			gi->ExitFromMenu();
 		});
 

@@ -18,6 +18,8 @@ void G_DoSaveGame(bool okForQuicksave, bool forceQuicksave, const char* filename
 void G_DoLoadGame();
 
 void M_Autosave();
+bool G_WantSaveOnExit();
+void M_SaveOnExit();
 
 template<> inline FSerializer& Serialize(FSerializer& arc, const char* keyname, sectortype*& w, sectortype** def)
 {
